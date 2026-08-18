@@ -1,0 +1,25 @@
+# Segredos -- nunca commitar
+.env
+
+# Material interno de estudo -- não faz parte do repositório público
+ideia_projeto.md
+docs/
+
+# Dados brutos coletados (o histórico fica no seu disco, não no git -- ver docs/01-extracao-bronze.md)
+data/bronze/**
+!data/bronze/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dbt (chega na Fase 3)
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Airflow (chega na Fase 4)
+airflow/logs/
+airflow/plugins/__pycache__/
