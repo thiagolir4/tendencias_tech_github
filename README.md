@@ -5,10 +5,10 @@ GitHub (`data-engineering`, `dbt`, `duckdb`, `airflow`, `llm`, `agents`, `mlops`
 usando a GitHub Search API como fonte. Projeto de portfólio construído em fases públicas —
 cada commit reflete uma fase concluída, não um resultado final entregue de uma vez.
 
-## Status atual: Fase 1 de 6
+## Status atual: Fase 2 de 6
 
 - [x] **Fase 1** — Extração da GitHub Search API + snapshots brutos (camada Bronze)
-- [ ] Fase 2 — Staging no BigQuery
+- [x] **Fase 2** — Staging no BigQuery
 - [ ] Fase 3 — Transformação com dbt (models, testes, docs)
 - [ ] Fase 4 — Orquestração com Airflow
 - [ ] Fase 5 — Dashboard no Tableau Public

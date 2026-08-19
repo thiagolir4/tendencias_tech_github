@@ -1,5 +1,6 @@
 # Segredos -- nunca commitar
 .env
+secrets/
 
 # Material interno de estudo -- não faz parte do repositório público
 ideia_projeto.md
