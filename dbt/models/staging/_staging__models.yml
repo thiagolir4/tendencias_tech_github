@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_repos
+    description: >
+      Uma linha por (repositório, dia de snapshot) -- deduplicado a partir de
+      raw.github_repo_snapshots. Ver docs/03-dbt.md.
+    columns:
+      - name: repo_snapshot_key
+        description: Chave substituta de (repo_id, snapshot_date). Única por definição.
+        tests:
+          - unique
+          - not_null
+      - name: repo_id
+        tests:
+          - not_null
+      - name: full_name
+        tests:
+          - not_null
+      - name: snapshot_date
+        tests:
+          - not_null
+      - name: stargazers_count
+        description: Contagem de estrelas no momento do snapshot.
+        tests:
+          - not_null

@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Dataset "raw" carregado pelo script Python da Fase 2 (src/load/load_bronze_to_staging.py).
+      Landing zone quase sem transformação -- pode ter o mesmo repositório repetido por
+      tracked_topic. Ver docs/02-staging-bigquery.md.
+    database: "{{ env_var('BIGQUERY_PROJECT_ID') }}"
+    schema: raw
+    tables:
+      - name: github_repo_snapshots
+        description: Uma linha por (repositório, tópico rastreado que o encontrou, snapshot).
+        columns:
+          - name: repo_id
+            description: ID numérico do repositório no GitHub (estável entre snapshots).
+          - name: full_name
+            description: "owner/repo, ex.: dbt-labs/dbt-core."
+          - name: snapshot_date
+            description: Data (sem hora) da coleta -- coluna de particionamento da tabela.

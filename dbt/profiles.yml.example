@@ -1,0 +1,15 @@
+# Copie este arquivo pra "profiles.yml" (sem o .example), na mesma pasta.
+# Não sobe pro GitHub -- está no .gitignore.
+
+tendencias_tech_github:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: SEU_BIGQUERY_PROJECT_ID # o mesmo valor do .env, BIGQUERY_PROJECT_ID
+      dataset: dbt_dev # dataset "guarda-chuva" -- os models usam +schema pra ir pro certo (staging/marts)
+      keyfile: ../secrets/bigquery-key.json # caminho relativo a esta pasta (dbt/)
+      location: US
+      threads: 4
+      timeout_seconds: 300

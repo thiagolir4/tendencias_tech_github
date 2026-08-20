@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_linguagem
+    description: Dimensão de linguagens observadas nos repositórios rastreados.
+    columns:
+      - name: language_name
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_topico
+    description: Dimensão dos 8 tópicos curados rastreados desde a Fase 1.
+    columns:
+      - name: tracked_topic
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_repo_snapshot
+    description: Fato -- uma linha por (repositório, dia de snapshot).
+    columns:
+      - name: repo_snapshot_key
+        tests:
+          - unique
+          - not_null
+      - name: stargazers_count
+        tests:
+          - not_null
+
+  - name: fct_repo_star_growth
+    description: >
+      Crescimento de estrelas entre snapshots consecutivos, por repositório.
+      Model incremental -- ver docs/03-dbt.md.
+    columns:
+      - name: repo_snapshot_key
+        tests:
+          - unique
+          - not_null
+      - name: trend_direction
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["subindo", "descendo", "estavel"]
+              config:
+                where: "trend_direction is not null"
