@@ -14,7 +14,7 @@ cada commit reflete uma fase concluída, não um resultado final entregue de uma
 - [x] **Fase 3** — Transformação com dbt (models, testes, docs)
 - [ ] Fase 4 — Orquestração com Airflow (código e config prontos; validação com Docker local pendente)
 - [ ] Fase 5 — Dashboard no Tableau Public (dados exportados; montagem/publicação pendente)
-- [ ] Fase 6 — CI/CD com GitHub Actions
+- [x] **Fase 6** — CI/CD com GitHub Actions
 
 ## Arquitetura (alvo final)
 
