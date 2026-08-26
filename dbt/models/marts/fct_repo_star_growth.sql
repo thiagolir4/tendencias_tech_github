@@ -1,17 +1,25 @@
 {{
   config(
-    materialized='incremental',
-    unique_key='repo_snapshot_key',
-    incremental_strategy='merge',
-    partition_by={'field': 'snapshot_date', 'data_type': 'date'},
-    on_schema_change='sync_all_columns'
+    materialized='table',
+    partition_by={'field': 'snapshot_date', 'data_type': 'date'}
   )
 }}
 
 {#
-  Crescimento de estrelas entre snapshots consecutivos, por repositório. Ver
-  docs/03-dbt.md, seção "fct_repo_star_growth: o model incremental", pro porquê de
-  cada peça da config acima e da lógica de LAG abaixo.
+  Crescimento de estrelas entre snapshots consecutivos, por repositório.
+
+  Nota de design (mudou durante a Fase 3): esse model nasceu como incremental
+  (materialized='incremental', estratégia merge) -- só processar o delta novo a
+  cada run, o caso de uso clássico de dbt incremental. Na prática, o BigQuery
+  Sandbox (sem billing habilitado) bloqueia QUALQUER estratégia que dependa de
+  DML (merge e insert_overwrite -- testei as duas, as duas falharam com "DML
+  queries are not allowed in the free tier"). A escolha foi manter o projeto
+  sem cartão de crédito e voltar pra materialized='table': recalcula o LAG()
+  sobre o histórico inteiro a cada `dbt run` (CREATE OR REPLACE TABLE é DDL,
+  permitido no Sandbox). Com o volume desse projeto (~1.600 linhas novas por
+  semana), reprocessar tudo do zero é perfeitamente viável -- não é a escolha
+  "mais impressionante" tecnicamente, mas é a escolha certa pro trade-off real
+  (custo de infra vs. complexidade). Ver docs/03-dbt.md, Conceito 7.
 #}
 
 with snapshots as (
@@ -25,16 +33,6 @@ with snapshots as (
         stargazers_count,
         snapshot_date
     from {{ ref('fct_repo_snapshot') }}
-
-    {% if is_incremental() %}
-    -- inclui também o snapshot_date mais recente já processado (não só os novos):
-    -- o lag() abaixo precisa dele como "linha anterior" pra calcular o crescimento
-    -- das linhas realmente novas. Sem isso, a primeira leva de cada run incremental
-    -- ficaria sempre com crescimento nulo.
-    where snapshot_date >= (
-        select coalesce(max(snapshot_date), date('1900-01-01')) from {{ this }}
-    )
-    {% endif %}
 
 ),
 
@@ -75,7 +73,3 @@ select
         else 'estavel'
     end as trend_direction
 from with_growth
-
-{% if is_incremental() %}
-where snapshot_date > (select max(snapshot_date) from {{ this }})
-{% endif %}

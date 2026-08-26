@@ -6,7 +6,10 @@ sources:
       Dataset "raw" carregado pelo script Python da Fase 2 (src/load/load_bronze_to_staging.py).
       Landing zone quase sem transformação -- pode ter o mesmo repositório repetido por
       tracked_topic. Ver docs/02-staging-bigquery.md.
-    database: "{{ env_var('BIGQUERY_PROJECT_ID') }}"
+    # Valor literal (não env_var()): dbt-core carrega .env automaticamente da raiz
+    # do projeto, o que mascarava uma dependência oculta -- funcionava local (achava
+    # o .env subindo diretórios) e quebrava no CI (sem .env nenhum). Ver docs/03-dbt.md.
+    database: tendencias-tech-github
     schema: raw
     tables:
       - name: github_repo_snapshots
