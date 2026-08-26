@@ -10,6 +10,9 @@ docs/
 data/bronze/**
 !data/bronze/.gitkeep
 
+# CSV exportado pro Tableau Public -- gerado por src/export/export_marts_to_csv.py
+data/exports/
+
 # Python
 __pycache__/
 *.pyc

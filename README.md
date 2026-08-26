@@ -1,17 +1,19 @@
 # Pipeline de Analytics Engineering — Tendências em Tecnologia
 
+![dbt test](https://github.com/thiagolir4/tendencias_tech_github/actions/workflows/dbt_test.yml/badge.svg)
+
 Pipeline que acompanha, ao longo do tempo, quais tópicos e linguagens estão ganhando tração no
 GitHub (`data-engineering`, `dbt`, `duckdb`, `airflow`, `llm`, `agents`, `mlops`, `data-pipeline`),
 usando a GitHub Search API como fonte. Projeto de portfólio construído em fases públicas —
 cada commit reflete uma fase concluída, não um resultado final entregue de uma vez.
 
-## Status atual: Fase 2 de 6
+## Status atual
 
 - [x] **Fase 1** — Extração da GitHub Search API + snapshots brutos (camada Bronze)
 - [x] **Fase 2** — Staging no BigQuery
-- [ ] Fase 3 — Transformação com dbt (models, testes, docs)
-- [ ] Fase 4 — Orquestração com Airflow
-- [ ] Fase 5 — Dashboard no Tableau Public
+- [x] **Fase 3** — Transformação com dbt (models, testes, docs)
+- [ ] Fase 4 — Orquestração com Airflow (código e config prontos; validação com Docker local pendente)
+- [ ] Fase 5 — Dashboard no Tableau Public (dados exportados; montagem/publicação pendente)
 - [ ] Fase 6 — CI/CD com GitHub Actions
 
 ## Arquitetura (alvo final)
@@ -29,23 +31,32 @@ flowchart LR
     G[GitHub Actions] -.dbt test no push.-> D
 ```
 
-## Rodando o que já existe (Fase 1)
+## Rodando o pipeline
 
-Requer Python 3.11+ e um [Personal Access Token do GitHub](https://github.com/settings/tokens)
-(sem nenhum escopo marcado — busca de repositórios públicos não exige permissão).
+Requer Python 3.11+, um [Personal Access Token do GitHub](https://github.com/settings/tokens)
+(sem nenhum escopo marcado) e um projeto GCP com BigQuery (tier gratuito/sandbox, sem cartão).
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 
-copy .env.example .env        # depois edite o .env com o seu GITHUB_TOKEN
+copy .env.example .env        # preencha GITHUB_TOKEN e as variáveis de BigQuery
 
-python -m src.extract.extract_repos
+python -m src.extract.extract_repos          # GitHub API -> data/bronze/
+python -m src.load.load_bronze_to_staging    # data/bronze/ -> BigQuery raw
+
+cd dbt
+copy profiles.yml.example profiles.yml       # ajuste com seu projeto/chave
+dbt run --profiles-dir .                     # raw -> staging + marts
+dbt test --profiles-dir .
+
+cd ..
+python -m src.export.export_marts_to_csv     # marts -> data/exports/, pronto pro Tableau Public
 ```
 
-Isso gera snapshots JSON em `data/bronze/{data}/{topico}_{hora}.json` — um por tópico rastreado
-(ver `TRACKED_TOPICS` em `src/extract/extract_repos.py`).
+Orquestração via Airflow (Docker) em `airflow/`, workflow de CI em
+`.github/workflows/dbt_test.yml`.
 
 ## Stack
 

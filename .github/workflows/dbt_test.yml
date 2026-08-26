@@ -1,0 +1,49 @@
+name: dbt test
+
+on:
+  push:
+    branches: ["master"]
+
+jobs:
+  dbt-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Escrever a chave da service account (vinda de um secret)
+        run: echo '${{ secrets.BIGQUERY_SA_KEY }}' > "$RUNNER_TEMP/bigquery-key.json"
+
+      - name: Escrever o profiles.yml do dbt
+        run: |
+          cat > dbt/profiles.yml <<EOF
+          tendencias_tech_github:
+            target: dev
+            outputs:
+              dev:
+                type: bigquery
+                method: service-account
+                project: ${{ vars.BIGQUERY_PROJECT_ID }}
+                dataset: dbt_dev
+                keyfile: ${{ runner.temp }}/bigquery-key.json
+                location: US
+                threads: 4
+                timeout_seconds: 300
+          EOF
+
+      # dbt run antes do test: garante que o pipeline inteiro (transformação +
+      # validação) continua de pé a cada push, não só os testes isolados contra
+      # dado antigo. Ver docs/06-cicd.md.
+      - name: dbt run
+        working-directory: dbt
+        run: dbt run --profiles-dir .
+
+      - name: dbt test
+        working-directory: dbt
+        run: dbt test --profiles-dir .
